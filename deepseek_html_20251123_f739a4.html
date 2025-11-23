@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buvuma Palm Resort - Admin Dashboard</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary: #2c5aa0;
+            --secondary: #f8b739;
+            --success: #28a745;
+            --info: #17a2b8;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --sidebar-width: 250px;
+            --sidebar-collapsed-width: 70px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary) 0%, #1a3a6e 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        #sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-header h3 {
+            color: white;
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .sidebar-header .logo {
+            width: 40px;
+            height: 40px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+        
+        #sidebar.collapsed .logo-text {
+            display: none;
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-menu li {
+            position: relative;
+        }
+        
+        .sidebar-menu a {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .sidebar-menu i {
+            margin-right: 15px;
+            font-size: 1.2rem;
+            width: 20px;
+            text-align: center;
+        }
+        
+        #sidebar.collapsed .menu-text {
+            display: none;
+        }
+        
+        #sidebar.collapsed .sidebar-header h3 {
+            font-size: 0;
+        }
+        
+        /* Main Content Styles */
+        #content {
+            margin-left: var(--sidebar-width);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+        
+        #content.expanded {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+        
+        .top-navbar {
+            background-color: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .page-content {
+            padding: 25px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .card-title {
+            margin: 0;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        /* Dashboard Stats */
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        /* Table Styles */
+        .table th {
+            border-top: none;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .action-buttons .btn {
+            padding: 5px 10px;
+            margin: 0 2px;
+        }
+        
+        /* Form Styles */
+        .form-control, .form-select {
+            border-radius: 8px;
+            padding: 10px 15px;
+            border: 1px solid #e1e5eb;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            box-shadow: 0 0 0 0.25rem rgba(44, 90, 160, 0.25);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a3a6e;
+            border-color: #1a3a6e;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            border-color: var(--success);
+            border-radius: 8px;
+            padding: 10px 20px;
+        }
+        
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, #1a3a6e 100%);
+        }
+        
+        .login-card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .login-body {
+            padding: 30px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            #sidebar {
+                width: var(--sidebar-collapsed-width);
+            }
+            
+            #sidebar .menu-text {
+                display: none;
+            }
+            
+            #sidebar .sidebar-header h3 {
+                font-size: 0;
+            }
+            
+            #content {
+                margin-left: var(--sidebar-collapsed-width);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card fade-in">
+            <div class="login-header">
+                <h2><i class="fas fa-palm-tree me-2"></i> Buvuma Palm Resort</h2>
+                <p class="mb-0">Admin Login</p>
+            </div>
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="username" placeholder="Enter username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="password" placeholder="Enter password" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">Remember me</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Login</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#" id="showSignup">Don't have an account? Sign up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Page (Hidden by default) -->
+    <div id="signupPage" class="login-container" style="display: none;">
+        <div class="login-card fade-in">
+            <div class="login-header">
+                <h2><i class="fas fa-palm-tree me-2"></i> Buvuma Palm Resort</h2>
+                <p class="mb-0">Create Account</p>
+            </div>
+            <div class="login-body">
+                <form id="signupForm">
+                    <div class="mb-3">
+                        <label for="fullName" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="fullName" placeholder="Enter full name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" placeholder="Enter email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="signupUsername" class="form-label">Username</label>
+                        <input type="text" class="form-control" id="signupUsername" placeholder="Choose username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="signupPassword" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="signupPassword" placeholder="Create password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm Password</label>
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Sign Up</button>
+                </form>
+                <div class="text-center mt-3">
+                    <a href="#" id="showLogin">Already have an account? Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Hidden by default) -->
+    <div id="adminDashboard" style="display: none;">
+        <!-- Sidebar -->
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <h3><span class="logo"><i class="fas fa-palm-tree"></i></span> <span class="logo-text">Buvuma Resort</span></h3>
+            </div>
+            <div class="sidebar-menu">
+                <ul>
+                    <li><a href="#" class="active" data-page="home"><i class="fas fa-home"></i> <span class="menu-text">Dashboard</span></a></li>
+                    <li><a href="#" data-page="rooms"><i class="fas fa-bed"></i> <span class="menu-text">Rooms</span></a></li>
+                    <li><a href="#" data-page="restaurant"><i class="fas fa-utensils"></i> <span class="menu-text">Restaurant</span></a></li>
+                    <li><a href="#" data-page="bar"><i class="fas fa-glass-martini-alt"></i> <span class="menu-text">Bar</span></a></li>
+                    <li><a href="#" data-page="expenses"><i class="fas fa-money-bill-wave"></i> <span class="menu-text">Expenses</span></a></li>
+                    <li><a href="#" data-page="salaries"><i class="fas fa-hand-holding-usd"></i> <span class="menu-text">Salaries</span></a></li>
+                    <li><a href="#" data-page="about"><i class="fas fa-info-circle"></i> <span class="menu-text">About Us</span></a></li>
+                    <li><a href="#" data-page="contact"><i class="fas fa-address-book"></i> <span class="menu-text">Contact Us</span></a></li>
+                    <li><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span class="menu-text">Logout</span></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="content">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <button class="toggle-btn" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=2c5aa0&color=fff" alt="Admin User">
+                    <span>Admin User</span>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Home/Dashboard Page -->
+                <div id="homePage" class="page">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Dashboard</h2>
+                        <div>
+                            <button class="btn btn-primary"><i class="fas fa-download me-2"></i> Export Report</button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="stat-icon" style="background-color: rgba(44, 90, 160, 0.1); color: var(--primary);">
+                                    <i class="fas fa-bed"></i>
+                                </div>
+                                <div class="stat-number">24</div>
+                                <div class="stat-label">Rooms Occupied</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="stat-icon" style="background-color: rgba(40, 167, 69, 0.1); color: var(--success);">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="stat-number">$3,240</div>
+                                <div class="stat-label">Restaurant Revenue</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="stat-icon" style="background-color: rgba(248, 183, 57, 0.1); color: var(--secondary);">
+                                    <i class="fas fa-glass-martini-alt"></i>
+                                </div>
+                                <div class="stat-number">$1,850</div>
+                                <div class="stat-label">Bar Revenue</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="stat-icon" style="background-color: rgba(220, 53, 69, 0.1); color: var(--danger);">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </div>
+                                <div class="stat-number">$4,520</div>
+                                <div class="stat-label">Total Expenses</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts and Recent Activity -->
+                    <div class="row mt-4">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Revenue Overview</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="revenueChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Recent Activities</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="activity-list">
+                                        <div class="activity-item d-flex mb-3">
+                                            <div class="activity-icon me-3">
+                                                <i class="fas fa-bed text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <p class="mb-1">Room 203 checked in</p>
+                                                <small class="text-muted">10 minutes ago</small>
+                                            </div>
+                                        </div>
+                                        <div class="activity-item d-flex mb-3">
+                                            <div class="activity-icon me-3">
+                                                <i class="fas fa-utensils text-success"></i>
+                                            </div>
+                                            <div>
+                                                <p class="mb-1">New restaurant order #4582</p>
+                                                <small class="text-muted">25 minutes ago</small>
+                                            </div>
+                                        </div>
+                                        <div class="activity-item d-flex mb-3">
+                                            <div class="activity-icon me-3">
+                                                <i class="fas fa-glass-martini-alt text-warning"></i>
+                                            </div>
+                                            <div>
+                                                <p class="mb-1">Bar stock updated</p>
+                                                <small class="text-muted">1 hour ago</small>
+                                            </div>
+                                        </div>
+                                        <div class="activity-item d-flex">
+                                            <div class="activity-icon me-3">
+                                                <i class="fas fa-money-bill-wave text-danger"></i>
+                                            </div>
+                                            <div>
+                                                <p class="mb-1">Salary payment processed</p>
+                                                <small class="text-muted">2 hours ago</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rooms Page -->
+                <div id="roomsPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Rooms Management</h2>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+                            <i class="fas fa-plus me-2"></i> Add New Room
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">All Rooms</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Room No.</th>
+                                            <th>Type</th>
+                                            <th>Price</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>101</td>
+                                            <td>Single</td>
+                                            <td>$80</td>
+                                            <td><span class="badge bg-success">Available</span></td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>102</td>
+                                            <td>Double</td>
+                                            <td>$120</td>
+                                            <td><span class="badge bg-danger">Occupied</span></td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>201</td>
+                                            <td>Suite</td>
+                                            <td>$200</td>
+                                            <td><span class="badge bg-warning">Maintenance</span></td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restaurant Page -->
+                <div id="restaurantPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Restaurant Management</h2>
+                        <div>
+                            <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addMenuItemModal">
+                                <i class="fas fa-plus me-2"></i> Add Menu Item
+                            </button>
+                            <button class="btn btn-success">
+                                <i class="fas fa-file-export me-2"></i> Export Sales
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Menu Items</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Item Name</th>
+                                                    <th>Category</th>
+                                                    <th>Price</th>
+                                                    <th>Stock</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Grilled Salmon</td>
+                                                    <td>Main Course</td>
+                                                    <td>$18</td>
+                                                    <td>15</td>
+                                                    <td class="action-buttons">
+                                                        <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Caesar Salad</td>
+                                                    <td>Appetizer</td>
+                                                    <td>$12</td>
+                                                    <td>22</td>
+                                                    <td class="action-buttons">
+                                                        <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Chocolate Cake</td>
+                                                    <td>Dessert</td>
+                                                    <td>$8</td>
+                                                    <td>10</td>
+                                                    <td class="action-buttons">
+                                                        <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Today's Sales</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Total Orders:</span>
+                                        <strong>42</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Revenue:</span>
+                                        <strong>$840</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Average Order:</span>
+                                        <strong>$20</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bar Page -->
+                <div id="barPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Bar Management</h2>
+                        <div>
+                            <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#addBarItemModal">
+                                <i class="fas fa-plus me-2"></i> Add Bar Item
+                            </button>
+                            <button class="btn btn-success">
+                                <i class="fas fa-file-export me-2"></i> Export Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Bar Inventory</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Item Name</th>
+                                                    <th>Category</th>
+                                                    <th>Price</th>
+                                                    <th>Stock</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Whiskey</td>
+                                                    <td>Spirits</td>
+                                                    <td>$12</td>
+                                                    <td>24</td>
+                                                    <td class="action-buttons">
+                                                        <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Red Wine</td>
+                                                    <td>Wine</td>
+                                                    <td>$8</td>
+                                                    <td>18</td>
+                                                    <td class="action-buttons">
+                                                        <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Beer</td>
+                                                    <td>Beer</td>
+                                                    <td>$5</td>
+                                                    <td>48</td>
+                                                    <td class="action-buttons">
+                                                        <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Today's Bar Sales</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Total Orders:</span>
+                                        <strong>28</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <span>Revenue:</span>
+                                        <strong>$420</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span>Most Popular:</span>
+                                        <strong>Beer</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expenses Page -->
+                <div id="expensesPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Expenses Management</h2>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal">
+                            <i class="fas fa-plus me-2"></i> Add Expense
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">All Expenses</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Category</th>
+                                            <th>Description</th>
+                                            <th>Amount</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>2023-10-15</td>
+                                            <td>Supplies</td>
+                                            <td>Kitchen supplies</td>
+                                            <td>$350</td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2023-10-12</td>
+                                            <td>Utilities</td>
+                                            <td>Electricity bill</td>
+                                            <td>$420</td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2023-10-10</td>
+                                            <td>Maintenance</td>
+                                            <td>Pool maintenance</td>
+                                            <td>$180</td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Salaries Page -->
+                <div id="salariesPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Salaries Management</h2>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSalaryModal">
+                            <i class="fas fa-plus me-2"></i> Add Salary Record
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">Employee Salaries</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Position</th>
+                                            <th>Salary</th>
+                                            <th>Payment Date</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>John Doe</td>
+                                            <td>Receptionist</td>
+                                            <td>$2,500</td>
+                                            <td>2023-10-01</td>
+                                            <td><span class="badge bg-success">Paid</span></td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Jane Smith</td>
+                                            <td>Chef</td>
+                                            <td>$3,200</td>
+                                            <td>2023-10-01</td>
+                                            <td><span class="badge bg-success">Paid</span></td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Robert Johnson</td>
+                                            <td>Housekeeping</td>
+                                            <td>$1,800</td>
+                                            <td>2023-10-01</td>
+                                            <td><span class="badge bg-warning">Pending</span></td>
+                                            <td class="action-buttons">
+                                                <button class="btn btn-sm btn-primary"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- About Us Page -->
+                <div id="aboutPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">About Us</h2>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h4 class="mb-3">Welcome to Buvuma Palm Resort</h4>
+                                    <p>Buvuma Palm Resort is a luxurious getaway located on the serene shores of Lake Victoria. Our resort offers world-class amenities, exquisite dining options, and unparalleled hospitality.</p>
+                                    <p>Established in 2010, we have been providing memorable experiences to our guests with our beautiful accommodations, recreational facilities, and attentive service.</p>
+                                    <p>Our mission is to create unforgettable moments for our guests while maintaining the highest standards of quality and sustainability.</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" class="img-fluid rounded" alt="Resort Image">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Us Page -->
+                <div id="contactPage" class="page" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="mb-0">Contact Us</h2>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Send us a Message</h5>
+                                </div>
+                                <div class="card-body">
+                                    <form>
+                                        <div class="row mb-3">
+                                            <div class="col-md-6">
+                                                <label for="contactName" class="form-label">Your Name</label>
+                                                <input type="text" class="form-control" id="contactName" placeholder="Enter your name">
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="contactEmail" class="form-label">Email Address</label>
+                                                <input type="email" class="form-control" id="contactEmail" placeholder="Enter your email">
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="contactSubject" class="form-label">Subject</label>
+                                            <input type="text" class="form-control" id="contactSubject" placeholder="Enter subject">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="contactMessage" class="form-label">Message</label>
+                                            <textarea class="form-control" id="contactMessage" rows="5" placeholder="Enter your message"></textarea>
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">Send Message</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Contact Information</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <h6><i class="fas fa-map-marker-alt me-2 text-primary"></i> Address</h6>
+                                        <p>Buvuma Island, Lake Victoria, Uganda</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <h6><i class="fas fa-phone me-2 text-primary"></i> Phone</h6>
+                                        <p>+256 712 345 678</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <h6><i class="fas fa-envelope me-2 text-primary"></i> Email</h6>
+                                        <p>info@buvumapalmresort.com</p>
+                                    </div>
+                                    <div class="mb-3">
+                                        <h6><i class="fas fa-clock me-2 text-primary"></i> Business Hours</h6>
+                                        <p>Monday - Sunday: 24/7</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Room Modal -->
+    <div class="modal fade" id="addRoomModal" tabindex="-1" aria-labelledby="addRoomModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addRoomModalLabel">Add New Room</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label for="roomNumber" class="form-label">Room Number</label>
+                            <input type="text" class="form-control" id="roomNumber" placeholder="Enter room number">
+                        </div>
+                        <div class="mb-3">
+                            <label for="roomType" class="form-label">Room Type</label>
+                            <select class="form-select" id="roomType">
+                                <option selected>Select room type</option>
+                                <option value="single">Single</option>
+                                <option value="double">Double</option>
+                                <option value="suite">Suite</option>
+                                <option value="deluxe">Deluxe</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="roomPrice" class="form-label">Price per Night ($)</label>
+                            <input type="number" class="form-control" id="roomPrice" placeholder="Enter price">
+                        </div>
+                        <div class="mb-3">
+                            <label for="roomStatus" class="form-label">Status</label>
+                            <select class="form-select" id="roomStatus">
+                                <option value="available" selected>Available</option>
+                                <option value="occupied">Occupied</option>
+                                <option value="maintenance">Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="roomDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="roomDescription" rows="3" placeholder="Enter room description"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Save Room</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.all.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const loginPage = document.getElementById('loginPage');
+            const signupPage = document.getElementById('signupPage');
+            const adminDashboard = document.getElementById('adminDashboard');
+            const sidebar = document.getElementById('sidebar');
+            const content = document.getElementById('content');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const showSignup = document.getElementById('showSignup');
+            const showLogin = document.getElementById('showLogin');
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const menuItems = document.querySelectorAll('.sidebar-menu a');
+            const pages = document.querySelectorAll('.page');
+
+            // Toggle Sidebar
+            sidebarToggle.addEventListener('click', function() {
+                sidebar.classList.toggle('collapsed');
+                content.classList.toggle('expanded');
+            });
+
+            // Show Signup Page
+            showSignup.addEventListener('click', function(e) {
+                e.preventDefault();
+                loginPage.style.display = 'none';
+                signupPage.style.display = 'flex';
+            });
+
+            // Show Login Page
+            showLogin.addEventListener('click', function(e) {
+                e.preventDefault();
+                signupPage.style.display = 'none';
+                loginPage.style.display = 'flex';
+            });
+
+            // Login Form Submission
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // In a real application, you would validate credentials with the server
+                // For this demo, we'll just show the admin dashboard
+                loginPage.style.display = 'none';
+                adminDashboard.style.display = 'block';
+                
+                // Initialize chart after login
+                initializeChart();
+                
+                // Show success message
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Login Successful!',
+                    text: 'Welcome to Buvuma Palm Resort Admin Panel',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+            });
+
+            // Signup Form Submission
+            signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // In a real application, you would send data to the server
+                // For this demo, we'll just show a success message and redirect to login
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Account Created!',
+                    text: 'Your account has been created successfully',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    signupPage.style.display = 'none';
+                    loginPage.style.display = 'flex';
+                });
+            });
+
+            // Logout
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: 'Logout?',
+                    text: 'Are you sure you want to logout?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonColor: '#2c5aa0',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Yes, logout'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        adminDashboard.style.display = 'none';
+                        loginPage.style.display = 'flex';
+                        
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Logged Out!',
+                            text: 'You have been successfully logged out',
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }
+                });
+            });
+
+            // Page Navigation
+            menuItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all menu items
+                    menuItems.forEach(i => i.classList.remove('active'));
+                    
+                    // Add active class to clicked menu item
+                    this.classList.add('active');
+                    
+                    // Get the page to show
+                    const pageToShow = this.getAttribute('data-page');
+                    
+                    // Hide all pages
+                    pages.forEach(page => {
+                        page.style.display = 'none';
+                    });
+                    
+                    // Show the selected page
+                    document.getElementById(`${pageToShow}Page`).style.display = 'block';
+                });
+            });
+
+            // Initialize Revenue Chart
+            function initializeChart() {
+                const ctx = document.getElementById('revenueChart').getContext('2d');
+                const revenueChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Room Revenue',
+                            data: [12000, 19000, 15000, 25000, 22000, 30000, 28000, 26000, 24000, 30000, 32000, 35000],
+                            borderColor: '#2c5aa0',
+                            backgroundColor: 'rgba(44, 90, 160, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Restaurant Revenue',
+                            data: [8000, 12000, 10000, 15000, 13000, 18000, 16000, 14000, 17000, 19000, 21000, 23000],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Bar Revenue',
+                            data: [5000, 7000, 6000, 9000, 8000, 11000, 10000, 9000, 12000, 13000, 14000, 15000],
+                            borderColor: '#f8b739',
+                            backgroundColor: 'rgba(248, 183, 57, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return '$' + value;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Add some sample data animation on page load
+            setTimeout(() => {
+                const statNumbers = document.querySelectorAll('.stat-number');
+                statNumbers.forEach(stat => {
+                    const target = parseInt(stat.textContent.replace('$', '').replace(',', ''));
+                    let current = 0;
+                    const increment = target / 50;
+                    
+                    const updateNumber = () => {
+                        if (current < target) {
+                            current += increment;
+                            stat.textContent = stat.textContent.includes('$') 
+                                ? '$' + Math.round(current).toLocaleString() 
+                                : Math.round(current).toLocaleString();
+                            setTimeout(updateNumber, 20);
+                        } else {
+                            stat.textContent = stat.textContent.includes('$') 
+                                ? '$' + target.toLocaleString() 
+                                : target.toLocaleString();
+                        }
+                    };
+                    
+                    updateNumber();
+                });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
